@@ -21,6 +21,11 @@ context, sharing the filesystem, then returns only a summary to the parent.
     Subagent context is discarded.
 
 Key insight: "Process isolation gives context isolation for free."
+
+1. 子智能体以工具的方式体现在主智能体的ToolList中
+2. 子智能体拥有干净的上下文列表，MessageList，子智能体拥有除了父智能体 task 以外的所有工具
+3. 现在tool加载的方式全部都是直接加载到主智能体的上下文中，占用空间很大
+4.
 """
 
 import os
@@ -130,6 +135,7 @@ def run_subagent(prompt: str) -> str:
             if block.type == "tool_use":
                 handler = TOOL_HANDLERS.get(block.name)
                 output = handler(**block.input) if handler else f"Unknown tool: {block.name}"
+                print('sub_agent_tool_use:'+ output)
                 results.append({"type": "tool_result", "tool_use_id": block.id, "content": str(output)[:50000]})
         sub_messages.append({"role": "user", "content": results})
     # Only the final text returns to the parent -- child context is discarded

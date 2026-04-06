@@ -44,7 +44,7 @@ client = Anthropic(base_url=os.getenv("ANTHROPIC_BASE_URL"))
 MODEL = os.environ["MODEL_ID"]
 
 SYSTEM = f"""You are a coding agent at {WORKDIR}.
-Use the todo tool to plan multi-step tasks. Mark in_progress before starting, completed when done.
+Must Use the todo tool to plan multi-step tasks. Mark in_progress before starting, completed when done.
 Prefer tools over prose."""
 
 
@@ -170,12 +170,16 @@ def agent_loop(messages: list):
             tools=TOOLS, max_tokens=8000,
         )
         messages.append({"role": "assistant", "content": response.content})
+        print('response.stop_reason:'+response.stop_reason)
+
+        rounds_since_todo += 1
         if response.stop_reason != "tool_use":
             return
         results = []
         used_todo = False
         for block in response.content:
             if block.type == "tool_use":
+                print("tool_use:"+block.name)
                 handler = TOOL_HANDLERS.get(block.name)
                 try:
                     output = handler(**block.input) if handler else f"Unknown tool: {block.name}"
