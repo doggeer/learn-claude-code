@@ -17,6 +17,10 @@ and a dispatch map to route calls.
                                      +------------------+
 
 Key insight: "The loop didn't change at all. I just added tools."
+
+这一节主要的优化内容是
+1. 如果全部都是用bash模型对于基础的增删改查会随机输出命令，不好进行安全监控，所以单独对于查看，修改，增加提供了专属tool，并配合safe_path进行
+    检测，防止越狱指令。
 """
 
 import os
@@ -46,6 +50,7 @@ def safe_path(p: str) -> Path:
 
 
 def run_bash(command: str) -> str:
+    print('bash执行的命令：'+command)
     dangerous = ["rm -rf /", "sudo", "shutdown", "reboot", "> /dev/"]
     if any(d in command for d in dangerous):
         return "Error: Dangerous command blocked"
